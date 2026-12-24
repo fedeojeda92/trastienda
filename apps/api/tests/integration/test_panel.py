@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from tests.conftest import extraction
-from tests.integration.conftest import PASSWORD, FakePlatform
+from tests.integration.conftest import KEYS, PASSWORD, FakePlatform
 
 pytestmark = [pytest.mark.anyio, pytest.mark.db]
 
@@ -100,3 +100,66 @@ async def test_simulator_only_accepts_demo_contacts_and_allowed_files(
         files={"file": ("pedido.zip", b"PK\x03\x04", "application/zip")},
     )
     assert "no admitido" in zipped.text
+
+
+# --- aprobaciones ---------------------------------------------------------------
+
+
+async def _pending_order(http: httpx.AsyncClient, fake: FakePlatform) -> str:
+    fake.script(
+        ROUTED_ORDER,
+        extraction([("3 palés de ladrillo macizo", "ladrillo macizo perforado", 3)]),
+        "Recibido, un compañero lo revisa.",
+    )
+    r = await http.post(
+        "/api/v1/channels/webchat/suministros-bahia/messages",
+        json={"contact": "+34600333444", "text": "3 palés de ladrillo macizo"},
+        headers={"X-Channel-Key": KEYS["suministros-bahia"]},
+    )
+    approval_id: str = r.json()["approval_id"]
+    return approval_id
+
+
+async def test_operator_sees_the_reasons_and_approves_from_the_panel(
+    http: httpx.AsyncClient, fake: FakePlatform
+) -> None:
+    approval_id = await _pending_order(http, fake)
+    await panel_login(http, "mostrador@suministrosbahia.example")
+
+    queue = await http.get("/panel/aprobaciones")
+    assert f"approval-{approval_id}" in queue.text
+    assert "Importe superior a 300" in queue.text
+
+    ok = await http.post(f"/panel/aprobaciones/{approval_id}/aprobar")
+    assert "Aprobado" in ok.text and "creado en el ERP" in ok.text
+    again = await http.post(f"/panel/aprobaciones/{approval_id}/aprobar")
+    assert "Ya está en estado" in again.text
+    assert len(fake.stores["suministros-bahia"].data.orders) == 3  # 2 seeded + 1
+
+
+async def test_rejecting_needs_a_reason_and_tells_the_customer(
+    http: httpx.AsyncClient, fake: FakePlatform
+) -> None:
+    approval_id = await _pending_order(http, fake)
+    await panel_login(http, "mostrador@suministrosbahia.example")
+
+    empty = await http.post(f"/panel/aprobaciones/{approval_id}/rechazar", data={"reason": " "})
+    assert "Escribe el motivo" in empty.text
+    r = await http.post(
+        f"/panel/aprobaciones/{approval_id}/rechazar", data={"reason": "No servimos ese día"}
+    )
+    assert "Rechazado" in r.text
+
+    thread = await http.get("/panel/simulador?contact=%2B34600333444")
+    assert "Simulador" in thread.text  # the panel still works for this contact
+    conv = await http.get("/panel/aprobaciones?estado=rejected")
+    assert "No servimos ese día" in conv.text
+
+
+async def test_other_company_cannot_act_on_the_approval_from_the_panel(
+    http: httpx.AsyncClient, fake: FakePlatform
+) -> None:
+    approval_id = await _pending_order(http, fake)
+    await panel_login(http, "admin@climasur.example")
+    r = await http.post(f"/panel/aprobaciones/{approval_id}/aprobar")
+    assert r.status_code == 404

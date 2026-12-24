@@ -1,0 +1,58 @@
+{% set p = a.payload %}
+<div class="card" id="approval-{{ a.id }}" style="margin-bottom:1rem">
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h2 style="margin:0">{{ p.customer_name }}</h2>
+      <div class="muted small">
+        {{ conv.contact_name or conv.contact }} · {{ conv.channel }} · {{ a.created_at.strftime('%d/%m %H:%M') }}
+        {% if p.delivery_date %} · entrega pedida: <strong>{{ p.delivery_date }}</strong>{% endif %}
+      </div>
+    </div>
+    <span class="pill {{ a.status | approval_class }}">{{ a.status | approval_label }}</span>
+  </div>
+
+  {% if a.reasons %}
+    <ul class="reasons small">{% for r in a.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <table style="margin-top:.75rem">
+    <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th><th class="num">Stock</th></tr></thead>
+    <tbody>
+    {% for ln in p.lines %}
+      <tr>
+        <td>{{ ln.name }} <span class="mono muted">{{ ln.sku }}</span></td>
+        <td class="num">{{ ln.quantity }}</td>
+        <td class="num">{{ ln.unit_price_eur | eur }}</td>
+        <td class="num">{{ ln.line_total_eur | eur }}</td>
+        <td class="num">{% if ln.status in ('no_stock', 'partial_stock') %}<span class="pill {{ ln.status | line_class }}">{{ ln.stock }}</span>{% else %}{{ ln.stock }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    <tr><td colspan="3" class="num muted">Subtotal · IVA</td><td class="num">{{ p.subtotal_eur | eur }}<br><span class="muted">{{ p.vat_eur | eur }}</span></td><td></td></tr>
+    <tr><td colspan="3" class="num"><strong>Total</strong></td><td class="num"><strong>{{ p.total_eur | eur }}</strong></td><td></td></tr>
+    </tbody>
+  </table>
+  {% if p.notes %}<p class="small"><strong>Notas del cliente:</strong> {{ p.notes }}</p>{% endif %}
+
+  {% if error %}<div class="flash bad small" style="margin-top:.75rem">{{ error }}</div>{% endif %}
+
+  {% if a.status == 'pending' %}
+    <div class="row" style="margin-top:1rem;justify-content:space-between">
+      <button class="ok" hx-post="/panel/aprobaciones/{{ a.id }}/aprobar" hx-target="#approval-{{ a.id }}" hx-swap="outerHTML"
+              hx-confirm="¿Aprobar y crear el pedido en el ERP de {{ cu.tenant.name }}?" hx-disabled-elt="this">
+        Aprobar y crear en el ERP
+      </button>
+      <form class="row" hx-post="/panel/aprobaciones/{{ a.id }}/rechazar" hx-target="#approval-{{ a.id }}" hx-swap="outerHTML">
+        <input name="reason" required minlength="3" maxlength="500" placeholder="Motivo del rechazo (lo verá el cliente)" style="width:280px">
+        <button class="bad" type="submit">Rechazar</button>
+      </form>
+    </div>
+  {% elif a.result %}
+    <p class="small" style="margin-top:.75rem">
+      {% if a.result.erp_order_id %}Pedido <strong>{{ a.result.erp_order_id }}</strong> creado en el ERP.{% endif %}
+      {% if a.result.reason %}Motivo: {{ a.result.reason }}{% endif %}
+      {% if a.decided_at %}<span class="muted">· {{ a.decided_at.strftime('%d/%m %H:%M') }}</span>{% endif %}
+    </p>
+  {% endif %}
+  <p class="small" style="margin:.5rem 0 0"><a href="/panel/conversaciones/{{ conv.id }}">Ver la conversación →</a></p>
+</div>
+{% if oob %}<span id="pending-badge" hx-swap-oob="true">{% if pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}</span>{% endif %}

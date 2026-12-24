@@ -4,6 +4,7 @@ Same session and same tenant-scoped database access as the JSON API: the panel i
 just another way to use the same services, not a second backend.
 """
 
+import uuid
 from html import escape
 from pathlib import Path
 from typing import Annotated, Any
@@ -18,6 +19,7 @@ from app.config import Settings, get_settings
 from app.db.models import AgentRun, Approval, ChatMessage, Conversation
 from app.db.session import tenant_session
 from app.security.auth import CurrentUser, authenticate, current_user
+from app.services import approvals as approval_service
 from app.services.inbox import handle_inbound
 from app.services.platform import Platform, get_platform
 from app.tenants.service import get_tenant
@@ -218,3 +220,89 @@ async def simulador_enviar(
     bubbles = templates.get_template("_bubbles.html").render(ctx)
     detail = templates.get_template("_run.html").render(ctx)
     return HTMLResponse(bubbles + detail)
+
+
+# --- aprobaciones -------------------------------------------------------------
+
+APPROVAL_STATES = {"pending", "approved", "rejected"}
+
+
+async def _approval_with_conv(
+    cu: CurrentUser, approval_id: uuid.UUID
+) -> tuple[Approval, Conversation] | None:
+    async with tenant_session(cu.tenant.id) as s:
+        row = (
+            await s.execute(
+                select(Approval, Conversation)
+                .join(Conversation, Conversation.id == Approval.conversation_id)
+                .where(Approval.id == approval_id)
+            )
+        ).first()
+    return (row[0], row[1]) if row else None
+
+
+async def _approval_card(
+    request: Request, cu: CurrentUser, approval_id: uuid.UUID, error: str | None = None
+) -> Response:
+    found = await _approval_with_conv(cu, approval_id)
+    if found is None:  # unknown id, or another company's (RLS hides it)
+        return HTMLResponse(
+            '<div class="flash bad">Aprobación no encontrada</div>', status_code=404
+        )
+    a, conv = found
+    ctx = {"a": a, "conv": conv, "cu": cu, "error": error, "oob": True}
+    ctx["pending_count"] = await pending_count(cu)
+    return templates.TemplateResponse(request, "_approval.html", ctx)
+
+
+@router.get("/aprobaciones", response_class=HTMLResponse)
+async def aprobaciones(request: Request, estado: str = "pending") -> Response:
+    cu = await panel_user(request)
+    if cu is None:
+        return to_login()
+    estado = estado if estado in APPROVAL_STATES else "pending"
+    async with tenant_session(cu.tenant.id) as s:
+        rows = (
+            await s.execute(
+                select(Approval, Conversation)
+                .join(Conversation, Conversation.id == Approval.conversation_id)
+                .where(Approval.status == estado)
+                .order_by(Approval.created_at.desc())
+                .limit(50)
+            )
+        ).all()
+    return await page(
+        request, cu, "aprobaciones.html", "aprobaciones", rows=rows, estado=estado, oob=False
+    )
+
+
+@router.post("/aprobaciones/{approval_id}/aprobar", response_class=HTMLResponse)
+async def aprobar(
+    request: Request,
+    approval_id: uuid.UUID,
+    platform: Annotated[Platform, Depends(get_platform)],
+) -> Response:
+    cu = await panel_user(request)
+    if cu is None:
+        return HTMLResponse("", status_code=401, headers={"HX-Redirect": "/panel/login"})
+    try:
+        await approval_service.approve(platform, cu.tenant, approval_id, cu.user)
+    except approval_service.ApprovalError as exc:
+        return await _approval_card(request, cu, approval_id, error=str(exc))
+    return await _approval_card(request, cu, approval_id)
+
+
+@router.post("/aprobaciones/{approval_id}/rechazar", response_class=HTMLResponse)
+async def rechazar(
+    request: Request, approval_id: uuid.UUID, reason: Annotated[str, Form()]
+) -> Response:
+    cu = await panel_user(request)
+    if cu is None:
+        return HTMLResponse("", status_code=401, headers={"HX-Redirect": "/panel/login"})
+    if len(reason.strip()) < 3:
+        return await _approval_card(request, cu, approval_id, error="Escribe el motivo del rechazo")
+    try:
+        await approval_service.reject(cu.tenant, approval_id, cu.user, reason.strip())
+    except approval_service.ApprovalError as exc:
+        return await _approval_card(request, cu, approval_id, error=str(exc))
+    return await _approval_card(request, cu, approval_id)

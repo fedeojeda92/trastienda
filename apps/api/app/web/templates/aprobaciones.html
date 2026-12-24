@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Aprobaciones{% endblock %}
+{% block content %}
+<h1>Aprobaciones</h1>
+<p class="sub">Pedidos que el agente preparó pero que, por las reglas de {{ cu.tenant.name }}, decide una persona.</p>
+
+<div class="row" style="margin-bottom:1rem">
+  {% for key, label in [('pending', 'Pendientes'), ('approved', 'Aprobados'), ('rejected', 'Rechazados')] %}
+    <a class="btn {{ 'primary' if estado == key }}" href="/panel/aprobaciones?estado={{ key }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% for a, conv in rows %}
+  {% include "_approval.html" %}
+{% else %}
+  <div class="card empty">{{ 'No hay pedidos esperando revisión. 🎉' if estado == 'pending' else 'Nada por aquí todavía.' }}</div>
+{% endfor %}
+{% endblock %}

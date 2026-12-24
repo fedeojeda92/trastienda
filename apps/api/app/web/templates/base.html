@@ -18,7 +18,7 @@
       <a href="/panel" class="{{ 'active' if active == 'inicio' }}">Inicio</a>
       <a href="/panel/simulador" class="{{ 'active' if active == 'simulador' }}">Simulador de WhatsApp</a>
       <a href="/panel/aprobaciones" class="{{ 'active' if active == 'aprobaciones' }}">
-        Aprobaciones {% if pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}
+        Aprobaciones <span id="pending-badge">{% if pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}</span>
       </a>
       <a href="/panel/conversaciones" class="{{ 'active' if active == 'conversaciones' }}">Conversaciones</a>
       <a href="/panel/piloto" class="{{ 'active' if active == 'piloto' }}">Piloto (KPIs)</a>
