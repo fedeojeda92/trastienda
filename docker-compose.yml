@@ -1,0 +1,47 @@
+# Local development: `make up` starts Postgres; `make up-all` also builds and runs the
+# simulated ERP and the API in containers (the same images used in production).
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-trastienda}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  erp:
+    profiles: [all]
+    build: ./apps/erp-mcp
+    environment:
+      ERP_TOKENS: ${ERP_TOKENS}
+      ERP_HOST: 0.0.0.0
+      ERP_ALLOWED_HOSTS: erp:*,localhost:*,127.0.0.1:*
+    ports:
+      - "127.0.0.1:8100:8100"
+
+  api:
+    profiles: [all]
+    build: ./apps/api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-trastienda}
+      ERP_BASE_URL: http://erp:8100
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      erp:
+        condition: service_started
+
+volumes:
+  pgdata:
