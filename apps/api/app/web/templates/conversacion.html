@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ conv.contact_name or conv.contact }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/panel/conversaciones">← Conversaciones</a></p>
+<h1>{{ conv.contact_name or conv.contact }}</h1>
+<p class="sub">
+  {{ conv.contact }} · {{ conv.channel }}
+  {% if conv.erp_customer_id %} · cliente <span class="mono">{{ conv.erp_customer_id }}</span> en el ERP{% endif %}
+  · {{ runs | length }} ejecuciones del agente · coste total {{ total_cost | usd }}
+</p>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Línea de tiempo</h2>
+    {% for m in messages %}
+      <div class="thread" style="padding:0;overflow:visible">
+        {% set messages_one = [m] %}{% with messages = messages_one %}{% include "_bubbles.html" %}{% endwith %}
+      </div>
+      {% set run = runs_by_message.get(m.id) %}
+      {% if run %}
+        <details style="margin:.5rem 0 1rem">
+          <summary class="small" style="cursor:pointer">
+            <span class="pill {{ run.outcome | outcome_class }}">{{ run.outcome | outcome_label }}</span>
+            {{ run.intent | intent_label }} · {{ (run.latency_ms / 1000) | round(1) }} s · {{ run.cost_usd | usd }}
+            {% if run.trace_id %} · <span class="mono">traza {{ run.trace_id[:8] }}</span>{% endif %}
+          </summary>
+          <div style="margin-top:.5rem">{% include "_run_body.html" %}</div>
+        </details>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Aprobaciones</h2>
+      {% for a, decider in approvals %}
+        <div style="padding:.5rem 0;border-bottom:1px solid var(--line)">
+          <span class="pill {{ a.status | approval_class }}">{{ a.status | approval_label }}</span>
+          <strong>{{ a.payload.total_eur | eur }}</strong>
+          <div class="small muted">
+            {{ a.created_at.strftime('%d/%m %H:%M') }}
+            {% if decider %} · decidió <strong>{{ decider.name }}</strong> el {{ a.decided_at.strftime('%d/%m %H:%M') }}{% endif %}
+            {% if a.result and a.result.erp_order_id %} · pedido {{ a.result.erp_order_id }}{% endif %}
+            {% if a.result and a.result.reason %} · motivo: {{ a.result.reason }}{% endif %}
+          </div>
+        </div>
+      {% else %}
+        <p class="muted small">Ningún pedido de esta conversación necesitó aprobación.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

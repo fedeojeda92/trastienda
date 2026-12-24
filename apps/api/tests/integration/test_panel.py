@@ -163,3 +163,38 @@ async def test_other_company_cannot_act_on_the_approval_from_the_panel(
     await panel_login(http, "admin@climasur.example")
     r = await http.post(f"/panel/aprobaciones/{approval_id}/aprobar")
     assert r.status_code == 404
+
+
+# --- conversaciones -------------------------------------------------------------
+
+
+async def test_conversation_timeline_shows_runs_and_who_approved(
+    http: httpx.AsyncClient, fake: FakePlatform
+) -> None:
+    approval_id = await _pending_order(http, fake)
+    await panel_login(http, "mostrador@suministrosbahia.example")
+    await http.post(f"/panel/aprobaciones/{approval_id}/aprobar")
+
+    listing = await http.get("/panel/conversaciones")
+    assert "+34600333444" in listing.text
+    conv_url = listing.text.split('href="/panel/conversaciones/')[1].split('"')[0]
+
+    detail = await http.get(f"/panel/conversaciones/{conv_url}")
+    assert "3 palés de ladrillo macizo" in detail.text  # customer message
+    assert "Esperando aprobación" in detail.text  # what the agent decided then
+    assert "Importe superior a 300" in detail.text  # and why
+    assert "decidió <strong>Paco Gil</strong>" in detail.text  # who approved it
+
+
+async def test_other_company_gets_404_on_a_conversation(
+    http: httpx.AsyncClient, fake: FakePlatform
+) -> None:
+    await _pending_order(http, fake)
+    await panel_login(http, "mostrador@suministrosbahia.example")
+    listing = await http.get("/panel/conversaciones")
+    conv_id = listing.text.split('href="/panel/conversaciones/')[1].split('"')[0]
+
+    await http.post("/panel/logout")
+    await panel_login(http, "admin@climasur.example")
+    assert (await http.get(f"/panel/conversaciones/{conv_id}")).status_code == 404
+    assert "+34600333444" not in (await http.get("/panel/conversaciones")).text

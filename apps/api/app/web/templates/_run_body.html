@@ -1,0 +1,64 @@
+{% set d = run.detail %}
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">Qué hizo el agente</h2>
+    <span class="pill {{ run.outcome | outcome_class }}">{{ run.outcome | outcome_label }}</span>
+  </div>
+  <p class="muted small" style="margin:.4rem 0 1rem">
+    Intención: <strong>{{ run.intent | intent_label }}</strong>
+    · {{ (run.latency_ms / 1000) | round(1) }} s
+    · {{ run.input_tokens + run.output_tokens }} tokens
+    · {{ run.cost_usd | usd }}
+  </p>
+
+  {% if d.injection_signals %}
+    <div class="flash bad small">Posible manipulación detectada: {{ d.injection_signals | join(', ') }}</div>
+  {% endif %}
+
+  {% if d.customer %}
+    <p class="small">Cliente en el ERP: <strong>{{ d.customer.name }}</strong> ({{ d.customer.id }}, descuento {{ d.customer.discount_pct }}%)</p>
+  {% elif d.quote %}
+    <p class="small">Cliente <strong>no registrado</strong> en el ERP: precios de tarifa.</p>
+  {% endif %}
+
+  {% if d.quote and d.quote.lines %}
+    <table>
+      <thead><tr><th>Línea</th><th>Producto en el ERP</th><th class="num">Cant.</th><th class="num">Importe</th><th></th></tr></thead>
+      <tbody>
+      {% for ln in d.quote.lines %}
+        <tr>
+          <td class="small">{{ ln.description }}</td>
+          <td class="small">{{ ln.product_name or '—' }}{% if ln.sku %}<br><span class="mono muted">{{ ln.sku }}</span>{% endif %}
+            {% if ln.alternatives %}<br><span class="muted">¿{{ ln.alternatives | map(attribute='name') | join('? ¿') }}?</span>{% endif %}</td>
+          <td class="num">{{ ln.quantity }}</td>
+          <td class="num">{{ ln.line_total_eur | eur }}</td>
+          <td><span class="pill {{ ln.status | line_class }}">{{ ln.status | line_label }}</span></td>
+        </tr>
+      {% endfor %}
+      <tr><td colspan="3" class="num muted">Subtotal · IVA</td><td class="num">{{ d.quote.subtotal_eur | eur }}<br><span class="muted">{{ d.quote.vat_eur | eur }}</span></td><td></td></tr>
+      <tr><td colspan="3" class="num"><strong>Total</strong></td><td class="num"><strong>{{ d.quote.total_eur | eur }}</strong></td><td></td></tr>
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if d.decision %}
+    <p class="small" style="margin-top:1rem"><strong>Decisión de la política:</strong></p>
+    <ul class="reasons small">{% for r in d.decision.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if d.erp_order %}
+    <div class="flash ok small" style="margin-top:1rem">Pedido <strong>{{ d.erp_order.id }}</strong> creado en el ERP por {{ d.erp_order.total_eur | eur }} (sin IVA).</div>
+  {% endif %}
+  {% if approval_id %}
+    <p class="small" style="margin-top:1rem"><a href="/panel/aprobaciones">Ver en la cola de aprobaciones →</a></p>
+  {% endif %}
+
+  {% if d.guardrail_flags %}
+    <div class="flash bad small" style="margin-top:1rem">Guardrail: la respuesta del LLM se descartó ({{ d.guardrail_flags | join('; ') }}). Se envió la plantilla.</div>
+  {% endif %}
+  {% if d.error %}<div class="flash bad small" style="margin-top:1rem">{{ d.error }}</div>{% endif %}
+
+  {% if d.tool_calls %}
+    <p class="muted small" style="margin-top:1rem">Herramientas del ERP (MCP): <span class="mono">{{ d.tool_calls | join(' → ') }}</span></p>
+  {% endif %}
+</div>

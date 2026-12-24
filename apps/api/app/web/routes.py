@@ -5,6 +5,7 @@ just another way to use the same services, not a second backend.
 """
 
 import uuid
+from decimal import Decimal
 from html import escape
 from pathlib import Path
 from typing import Annotated, Any
@@ -13,10 +14,11 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import distinct_on
 
 from app.channels.base import AttachmentError, Channel, InboundAttachment, InboundMessage
 from app.config import Settings, get_settings
-from app.db.models import AgentRun, Approval, ChatMessage, Conversation
+from app.db.models import AgentRun, Approval, ChatMessage, Conversation, User
 from app.db.session import tenant_session
 from app.security.auth import CurrentUser, authenticate, current_user
 from app.services import approvals as approval_service
@@ -306,3 +308,85 @@ async def rechazar(
     except approval_service.ApprovalError as exc:
         return await _approval_card(request, cu, approval_id, error=str(exc))
     return await _approval_card(request, cu, approval_id)
+
+
+# --- conversaciones -------------------------------------------------------------
+
+
+@router.get("/conversaciones", response_class=HTMLResponse)
+async def conversaciones(request: Request) -> Response:
+    cu = await panel_user(request)
+    if cu is None:
+        return to_login()
+    async with tenant_session(cu.tenant.id) as s:
+        stats = (
+            select(
+                ChatMessage.conversation_id.label("cid"),
+                func.max(ChatMessage.created_at).label("last_at"),
+                func.count().label("n"),
+            )
+            .group_by(ChatMessage.conversation_id)
+            .subquery()
+        )
+        # Last outcome per conversation (Postgres DISTINCT ON).
+        last_run = (
+            select(AgentRun.conversation_id.label("cid"), AgentRun.outcome)
+            .ext(distinct_on(AgentRun.conversation_id))
+            .order_by(AgentRun.conversation_id, AgentRun.created_at.desc())
+            .subquery()
+        )
+        rows = (
+            await s.execute(
+                select(Conversation, stats.c.last_at, stats.c.n, last_run.c.outcome)
+                .join(stats, stats.c.cid == Conversation.id)
+                .outerjoin(last_run, last_run.c.cid == Conversation.id)
+                .order_by(stats.c.last_at.desc())
+                .limit(100)
+            )
+        ).all()
+    return await page(request, cu, "conversaciones.html", "conversaciones", rows=rows)
+
+
+@router.get("/conversaciones/{conversation_id}", response_class=HTMLResponse)
+async def conversacion(request: Request, conversation_id: uuid.UUID) -> Response:
+    cu = await panel_user(request)
+    if cu is None:
+        return to_login()
+    async with tenant_session(cu.tenant.id) as s:
+        conv = await s.get(Conversation, conversation_id)
+        if conv is None:  # unknown, or another company's: RLS makes them look the same
+            return HTMLResponse("Conversación no encontrada", status_code=404)
+        messages = list(
+            await s.scalars(
+                select(ChatMessage)
+                .where(ChatMessage.conversation_id == conv.id)
+                .order_by(ChatMessage.created_at)
+            )
+        )
+        runs = list(
+            await s.scalars(
+                select(AgentRun)
+                .where(AgentRun.conversation_id == conv.id)
+                .order_by(AgentRun.created_at)
+            )
+        )
+        approvals = (
+            await s.execute(
+                select(Approval, User)
+                .outerjoin(User, User.id == Approval.decided_by)
+                .where(Approval.conversation_id == conv.id)
+                .order_by(Approval.created_at.desc())
+            )
+        ).all()
+    return await page(
+        request,
+        cu,
+        "conversacion.html",
+        "conversaciones",
+        conv=conv,
+        messages=messages,
+        runs=runs,
+        runs_by_message={r.message_id: r for r in runs},
+        approvals=approvals,
+        total_cost=sum((r.cost_usd for r in runs), Decimal(0)),
+    )

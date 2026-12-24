@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Conversaciones{% endblock %}
+{% block content %}
+<h1>Conversaciones</h1>
+<p class="sub">Todo lo que entró por los canales de {{ cu.tenant.name }} y qué hizo el agente con cada mensaje.</p>
+
+<div class="card" style="padding:.5rem 1rem">
+  <table>
+    <thead><tr><th>Contacto</th><th>Canal</th><th>Cliente en el ERP</th><th class="num">Mensajes</th><th>Último resultado</th><th class="num">Última actividad</th></tr></thead>
+    <tbody>
+    {% for conv, last_at, n_messages, outcome in rows %}
+      <tr>
+        <td><a href="/panel/conversaciones/{{ conv.id }}">{{ conv.contact_name or conv.contact }}</a>{% if conv.contact_name %}<br><span class="muted small">{{ conv.contact }}</span>{% endif %}</td>
+        <td>{{ conv.channel }}</td>
+        <td class="mono">{{ conv.erp_customer_id or '—' }}</td>
+        <td class="num">{{ n_messages }}</td>
+        <td>{% if outcome %}<span class="pill {{ outcome | outcome_class }}">{{ outcome | outcome_label }}</span>{% endif %}</td>
+        <td class="num small">{{ last_at.strftime('%d/%m %H:%M') if last_at else '—' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">Todavía no hay conversaciones. Prueba el simulador.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
