@@ -1,0 +1,267 @@
+{
+  "company": "Suministros Bahía S.L.",
+  "currency": "EUR",
+  "products": [
+    {
+      "sku": "CEM-GR-25",
+      "name": "Cemento gris CEM II 32,5 saco 25 kg",
+      "unit": "saco",
+      "price_eur": "6.20",
+      "stock": 420,
+      "keywords": [
+        "cemento",
+        "portland",
+        "saco cemento",
+        "cemento gris"
+      ]
+    },
+    {
+      "sku": "CEM-BL-25",
+      "name": "Cemento blanco BL 22,5 saco 25 kg",
+      "unit": "saco",
+      "price_eur": "11.90",
+      "stock": 35,
+      "keywords": [
+        "cemento blanco"
+      ]
+    },
+    {
+      "sku": "MOR-M75-25",
+      "name": "Mortero seco M-7,5 saco 25 kg",
+      "unit": "saco",
+      "price_eur": "4.80",
+      "stock": 260,
+      "keywords": [
+        "mortero",
+        "mortero seco"
+      ]
+    },
+    {
+      "sku": "ARE-LAV-BB",
+      "name": "Arena lavada 0/4 big bag 1 t",
+      "unit": "big bag",
+      "price_eur": "48.00",
+      "stock": 18,
+      "keywords": [
+        "arena",
+        "arena lavada",
+        "big bag arena",
+        "saca de arena"
+      ]
+    },
+    {
+      "sku": "GRA-12-BB",
+      "name": "Grava 6/12 big bag 1 t",
+      "unit": "big bag",
+      "price_eur": "52.00",
+      "stock": 9,
+      "keywords": [
+        "grava",
+        "gravilla",
+        "big bag grava"
+      ]
+    },
+    {
+      "sku": "LAD-HD-24",
+      "name": "Ladrillo hueco doble 24x11,5x9 (palé 300 ud)",
+      "unit": "palé",
+      "price_eur": "96.00",
+      "stock": 40,
+      "keywords": [
+        "ladrillo",
+        "ladrillo hueco doble",
+        "palé de ladrillo",
+        "palet ladrillo"
+      ]
+    },
+    {
+      "sku": "LAD-MAC-24",
+      "name": "Ladrillo macizo perforado 24x11,5x5 (palé 400 ud)",
+      "unit": "palé",
+      "price_eur": "164.00",
+      "stock": 6,
+      "keywords": [
+        "ladrillo macizo",
+        "ladrillo perforado"
+      ]
+    },
+    {
+      "sku": "BLQ-HOR-20",
+      "name": "Bloque de hormigón 40x20x20",
+      "unit": "ud",
+      "price_eur": "1.15",
+      "stock": 1800,
+      "keywords": [
+        "bloque",
+        "bloque hormigón",
+        "bovedilla"
+      ]
+    },
+    {
+      "sku": "YES-GR-20",
+      "name": "Yeso grueso saco 20 kg",
+      "unit": "saco",
+      "price_eur": "5.40",
+      "stock": 150,
+      "keywords": [
+        "yeso",
+        "yeso grueso",
+        "escayola"
+      ]
+    },
+    {
+      "sku": "PLA-BA-13",
+      "name": "Placa de yeso laminado BA 13 mm 1200x2500",
+      "unit": "ud",
+      "price_eur": "7.95",
+      "stock": 310,
+      "keywords": [
+        "pladur",
+        "placa de yeso",
+        "placa pladur",
+        "yeso laminado"
+      ]
+    },
+    {
+      "sku": "PER-MON-48",
+      "name": "Perfil montante 48 mm x 3 m",
+      "unit": "ud",
+      "price_eur": "3.60",
+      "stock": 500,
+      "keywords": [
+        "montante",
+        "perfil pladur",
+        "perfil montante"
+      ]
+    },
+    {
+      "sku": "AZU-POR-60",
+      "name": "Porcelánico gris 60x60 (caja 1,44 m²)",
+      "unit": "caja",
+      "price_eur": "23.90",
+      "stock": 120,
+      "keywords": [
+        "porcelanico",
+        "azulejo",
+        "baldosa",
+        "suelo porcelanico"
+      ]
+    },
+    {
+      "sku": "ADH-C2TE-25",
+      "name": "Adhesivo cementoso C2TE saco 25 kg",
+      "unit": "saco",
+      "price_eur": "9.75",
+      "stock": 0,
+      "keywords": [
+        "cemento cola",
+        "adhesivo",
+        "pegamento azulejo",
+        "cola"
+      ]
+    },
+    {
+      "sku": "PVC-SAN-110",
+      "name": "Tubo PVC saneamiento Ø110 mm x 3 m",
+      "unit": "ud",
+      "price_eur": "12.40",
+      "stock": 85,
+      "keywords": [
+        "tubo pvc",
+        "tubo 110",
+        "saneamiento",
+        "bajante"
+      ]
+    },
+    {
+      "sku": "IMP-ASF-10",
+      "name": "Lámina impermeabilizante asfáltica rollo 10 m²",
+      "unit": "rollo",
+      "price_eur": "38.50",
+      "stock": 22,
+      "keywords": [
+        "tela asfaltica",
+        "lamina asfaltica",
+        "impermeabilizante"
+      ]
+    }
+  ],
+  "customers": [
+    {
+      "id": "C-0000",
+      "name": "Clientes de contado",
+      "phone": null,
+      "email": null,
+      "discount_pct": "0",
+      "payment_terms_days": 0
+    },
+    {
+      "id": "C-1001",
+      "name": "Construcciones Pérez Ruiz S.L.",
+      "phone": "+34600111222",
+      "email": "compras@construccionesperez.example",
+      "discount_pct": "8",
+      "payment_terms_days": 30
+    },
+    {
+      "id": "C-1002",
+      "name": "Reformas Atlántico",
+      "phone": "+34600333444",
+      "email": "info@reformasatlantico.example",
+      "discount_pct": "5",
+      "payment_terms_days": 30
+    },
+    {
+      "id": "C-1003",
+      "name": "Juan Moreno (particular)",
+      "phone": "+34600555666",
+      "email": "juanmoreno@example.com",
+      "discount_pct": "0",
+      "payment_terms_days": 0
+    }
+  ],
+  "orders": [
+    {
+      "id": "P-24-0311",
+      "customer_id": "C-1001",
+      "status": "en reparto",
+      "delivery_date": "2026-12-23",
+      "total_eur": "1284.60",
+      "created_at": "2026-12-19"
+    },
+    {
+      "id": "P-24-0298",
+      "customer_id": "C-1002",
+      "status": "entregado",
+      "delivery_date": "2026-12-12",
+      "total_eur": "412.30",
+      "created_at": "2026-12-10"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "F-24-1180",
+      "customer_id": "C-1002",
+      "amount_eur": "412.30",
+      "issued": "2026-11-12",
+      "due": "2026-12-12",
+      "paid": false
+    },
+    {
+      "id": "F-24-1102",
+      "customer_id": "C-1001",
+      "amount_eur": "2310.00",
+      "issued": "2026-10-28",
+      "due": "2026-11-27",
+      "paid": false
+    },
+    {
+      "id": "F-24-1215",
+      "customer_id": "C-1001",
+      "amount_eur": "860.40",
+      "issued": "2026-12-01",
+      "due": "2026-12-31",
+      "paid": false
+    }
+  ]
+}

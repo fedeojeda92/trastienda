@@ -1,0 +1,177 @@
+{
+  "company": "ClimaSur Instalaciones S.L.",
+  "currency": "EUR",
+  "products": [
+    {
+      "sku": "SPL-25-INV",
+      "name": "Aire acondicionado split inverter 2.500 frigorías (R32)",
+      "unit": "ud",
+      "price_eur": "489.00",
+      "stock": 7,
+      "keywords": [
+        "split",
+        "aire acondicionado",
+        "aire",
+        "2500 frigorias",
+        "split pequeño"
+      ]
+    },
+    {
+      "sku": "SPL-35-INV",
+      "name": "Aire acondicionado split inverter 3.500 frigorías (R32)",
+      "unit": "ud",
+      "price_eur": "629.00",
+      "stock": 4,
+      "keywords": [
+        "split",
+        "aire acondicionado",
+        "3500 frigorias",
+        "split grande"
+      ]
+    },
+    {
+      "sku": "CON-35-2X1",
+      "name": "Equipo multisplit 2x1 5.000 frigorías",
+      "unit": "ud",
+      "price_eur": "1190.00",
+      "stock": 2,
+      "keywords": [
+        "multisplit",
+        "2x1",
+        "dos habitaciones"
+      ]
+    },
+    {
+      "sku": "AER-200",
+      "name": "Aerotermia ACS 200 l",
+      "unit": "ud",
+      "price_eur": "1850.00",
+      "stock": 1,
+      "keywords": [
+        "aerotermia",
+        "termo aerotermia",
+        "agua caliente"
+      ]
+    },
+    {
+      "sku": "INS-SPL",
+      "name": "Instalación estándar de split (hasta 3 m de línea)",
+      "unit": "servicio",
+      "price_eur": "220.00",
+      "stock": 999,
+      "keywords": [
+        "instalacion",
+        "montaje",
+        "instalar split"
+      ]
+    },
+    {
+      "sku": "MET-ADI",
+      "name": "Metro adicional de línea frigorífica",
+      "unit": "m",
+      "price_eur": "28.00",
+      "stock": 999,
+      "keywords": [
+        "metro adicional",
+        "linea frigorifica",
+        "tubo cobre"
+      ]
+    },
+    {
+      "sku": "SOP-PAR",
+      "name": "Soporte de pared para unidad exterior",
+      "unit": "ud",
+      "price_eur": "35.00",
+      "stock": 30,
+      "keywords": [
+        "soporte",
+        "escuadra",
+        "soporte exterior"
+      ]
+    },
+    {
+      "sku": "MAN-ANU",
+      "name": "Mantenimiento anual de equipo de aire",
+      "unit": "servicio",
+      "price_eur": "79.00",
+      "stock": 999,
+      "keywords": [
+        "mantenimiento",
+        "revision",
+        "limpieza aire"
+      ]
+    },
+    {
+      "sku": "REC-R32",
+      "name": "Recarga de gas R32 (por kg)",
+      "unit": "kg",
+      "price_eur": "65.00",
+      "stock": 999,
+      "keywords": [
+        "recarga gas",
+        "gas",
+        "r32",
+        "carga de gas"
+      ]
+    },
+    {
+      "sku": "DES-HOR",
+      "name": "Hora de técnico (desplazamiento incluido en Cádiz y Jerez)",
+      "unit": "hora",
+      "price_eur": "45.00",
+      "stock": 999,
+      "keywords": [
+        "hora tecnico",
+        "mano de obra",
+        "visita",
+        "reparacion"
+      ]
+    }
+  ],
+  "customers": [
+    {
+      "id": "CS-000",
+      "name": "Clientes de contado",
+      "phone": null,
+      "email": null,
+      "discount_pct": "0",
+      "payment_terms_days": 0
+    },
+    {
+      "id": "CS-201",
+      "name": "Hostal La Caleta",
+      "phone": "+34611222333",
+      "email": "reservas@hostallacaleta.example",
+      "discount_pct": "10",
+      "payment_terms_days": 30
+    },
+    {
+      "id": "CS-202",
+      "name": "María López (particular)",
+      "phone": "+34611444555",
+      "email": "maria.lopez@example.com",
+      "discount_pct": "0",
+      "payment_terms_days": 0
+    }
+  ],
+  "orders": [
+    {
+      "id": "CS-T-0087",
+      "customer_id": "CS-201",
+      "status": "visita programada",
+      "delivery_date": "2026-12-28",
+      "total_eur": "158.00",
+      "created_at": "2026-12-20"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "CS-F-0412",
+      "customer_id": "CS-201",
+      "amount_eur": "1458.00",
+      "issued": "2026-11-05",
+      "due": "2026-12-05",
+      "paid": false
+    }
+  ]
+}
