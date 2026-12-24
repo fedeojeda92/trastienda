@@ -198,3 +198,29 @@ async def test_other_company_gets_404_on_a_conversation(
     await panel_login(http, "admin@climasur.example")
     assert (await http.get(f"/panel/conversaciones/{conv_id}")).status_code == 404
     assert "+34600333444" not in (await http.get("/panel/conversaciones")).text
+
+
+# --- piloto ---------------------------------------------------------------------
+
+
+async def test_pilot_page_shows_kpis_and_estimates_savings(
+    http: httpx.AsyncClient, fake: FakePlatform
+) -> None:
+    await panel_login(http, "admin@suministrosbahia.example")
+    empty = await http.get("/panel/piloto")
+    assert "Todavía no hay mensajes" in empty.text
+
+    fake.script(
+        ROUTED_ORDER,
+        extraction([("20 sacos de cemento", "cemento gris saco", 20)]),
+        "Hecho: 114,00 € más IVA.",
+    )
+    await http.post(
+        "/panel/simulador/enviar", data={"contact": "+34600111222", "text": "20 sacos de cemento"}
+    )
+    r = await http.get("/panel/piloto?dias=7&minutos=6&coste_hora=20")
+
+    assert "100%" in r.text  # resolved without a person
+    assert "114,00 €" in r.text  # order value
+    assert "Resuelto solo" in r.text
+    assert "Horas liberadas" in r.text and "0.1" in r.text  # 1 message x 6 min

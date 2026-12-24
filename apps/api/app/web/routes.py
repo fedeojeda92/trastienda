@@ -5,6 +5,7 @@ just another way to use the same services, not a second backend.
 """
 
 import uuid
+from dataclasses import dataclass
 from decimal import Decimal
 from html import escape
 from pathlib import Path
@@ -23,6 +24,7 @@ from app.db.session import tenant_session
 from app.security.auth import CurrentUser, authenticate, current_user
 from app.services import approvals as approval_service
 from app.services.inbox import handle_inbound
+from app.services.metrics import compute_metrics
 from app.services.platform import Platform, get_platform
 from app.tenants.service import get_tenant
 from app.web import labels
@@ -389,4 +391,66 @@ async def conversacion(request: Request, conversation_id: uuid.UUID) -> Response
         runs_by_message={r.message_id: r for r in runs},
         approvals=approvals,
         total_cost=sum((r.cost_usd for r in runs), Decimal(0)),
+    )
+
+
+# --- piloto (KPIs) --------------------------------------------------------------
+
+# Outcomes grouped into what the business owner cares about. Fixed order = fixed colour.
+OUTCOME_GROUPS = [
+    ("Resuelto solo", {"confirmed", "quote_sent", "needs_clarification", "not_an_order"}),
+    ("Revisado por tu equipo", {"pending_approval"}),
+    ("Pasado a una persona", {"handoff", "escalated"}),
+    ("Error técnico", {"error"}),
+]
+
+
+@dataclass(frozen=True)
+class OutcomeGroup:
+    slot: int  # categorical colour slot, fixed by the group's position
+    label: str
+    n: int
+    pct: int
+
+
+@router.get("/piloto", response_class=HTMLResponse)
+async def piloto(
+    request: Request,
+    dias: int = 30,
+    minutos: float | None = None,
+    coste_hora: float | None = None,
+) -> Response:
+    cu = await panel_user(request)
+    if cu is None:
+        return to_login()
+    m = await compute_metrics(cu.tenant.id, days=dias if dias in (7, 30, 90) else 30)
+    groups = [
+        OutcomeGroup(
+            slot=slot,
+            label=label,
+            n=(n := sum(m.outcomes.get(o, 0) for o in outs)),
+            pct=round(100 * n / m.runs) if m.runs else 0,
+        )
+        for slot, (label, outs) in enumerate(OUTCOME_GROUPS, start=1)
+    ]
+
+    ahorro = None
+    if minutos and coste_hora and minutos > 0 and coste_hora > 0:
+        mensajes = groups[0].n
+        horas = round(mensajes * min(minutos, 240) / 60, 1)
+        ahorro = {
+            "mensajes": mensajes,
+            "horas": horas,
+            "euros": Decimal(str(round(horas * min(coste_hora, 500), 2))),
+        }
+    return await page(
+        request,
+        cu,
+        "piloto.html",
+        "piloto",
+        m=m,
+        groups=groups,
+        ahorro=ahorro,
+        minutos=minutos,
+        coste_hora=coste_hora,
     )
