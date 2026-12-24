@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Simulador de WhatsApp{% endblock %}
+{% block content %}
+<h1>Simulador de WhatsApp</h1>
+<p class="sub">Escribe como si fueras un cliente de {{ cu.tenant.name }}. Puedes adjuntar una foto o un PDF con el pedido.</p>
+
+<form method="get" action="/panel/simulador" class="row" style="margin-bottom:1rem">
+  <label for="contact" style="margin:0">Escribir como</label>
+  <select id="contact" name="contact" onchange="this.form.submit()" style="max-width:360px">
+    {% for c in contacts %}
+      <option value="{{ c.phone }}" {{ 'selected' if c.phone == contact }}>{{ c.label }} · {{ c.phone }}</option>
+    {% endfor %}
+  </select>
+</form>
+
+<div class="grid two">
+  <div class="phone">
+    <div class="head">{{ cu.tenant.name }}<small>WhatsApp (simulado) · escribe {{ contact_label }}</small></div>
+    <div class="thread" id="thread">
+      {% include "_bubbles.html" %}
+    </div>
+    <div id="typing" class="typing" style="padding:0 1rem .5rem">El agente está escribiendo…</div>
+    <form class="composer"
+          hx-post="/panel/simulador/enviar" hx-encoding="multipart/form-data"
+          hx-target="#thread" hx-swap="beforeend" hx-indicator="#typing"
+          hx-disabled-elt="find button"
+          hx-on::after-request="if(event.detail.successful) this.reset()"
+          hx-on::after-settle="document.getElementById('thread').scrollTop = 1e9">
+      <input type="hidden" name="contact" value="{{ contact }}">
+      <div style="flex:1">
+        <textarea name="text" placeholder="Ej.: Mándame 20 sacos de cemento para mañana"></textarea>
+        <input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="small" style="margin-top:.4rem;border:0;padding:0;background:none">
+      </div>
+      <button class="primary" type="submit">Enviar</button>
+    </form>
+  </div>
+
+  {% include "_run.html" %}
+</div>
+<script>document.getElementById('thread').scrollTop = 1e9;</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Trastienda</title>
+  <link rel="stylesheet" href="/static/panel.css">
+</head>
+<body>
+<div class="login">
+  <form class="card" method="post" action="/panel/login">
+    <div class="brand">Trast<span>ienda</span></div>
+    <p class="sub">El back office de su empresa, con agentes de IA.</p>
+    {% if error %}<div class="flash bad">{{ error }}</div>{% endif %}
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required value="{{ email or '' }}">
+    </div>
+    <div class="field">
+      <label for="password">Contraseña</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="primary" type="submit" style="width:100%">Entrar</button>
+  </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{% for m in messages %}
+<div class="bubble {{ m.sender }}">{{ m.body }}{% for a in m.attachments %}
+<span class="meta">📎 {{ a.filename }}</span>{% endfor %}<span class="meta">{{ {'customer': 'Cliente', 'agent': 'Agente', 'staff': 'Equipo'}[m.sender] }} · {{ m.created_at.strftime('%H:%M') }}</span></div>
+{% endfor %}

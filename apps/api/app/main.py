@@ -2,10 +2,12 @@ import logging
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -15,6 +17,7 @@ from app.db.session import get_engine
 from app.observability.tracing import get_tracer
 from app.routes.backoffice import router as backoffice_router
 from app.routes.channels import router as channels_router
+from app.web.routes import router as panel_router
 
 settings = get_settings()
 logging.basicConfig(
@@ -48,6 +51,8 @@ app.add_middleware(
 )
 app.include_router(channels_router)
 app.include_router(backoffice_router)
+app.include_router(panel_router)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "web" / "static"), name="static")
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
@@ -63,6 +68,11 @@ async def request_context(
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "same-origin"
     return response
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse("/panel")
 
 
 @app.get("/health", tags=["ops"])

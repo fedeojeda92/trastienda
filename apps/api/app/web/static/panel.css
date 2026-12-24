@@ -1,0 +1,114 @@
+/* Trastienda panel. Plain CSS, no build step, no external dependencies. */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --ink: #1d2327;
+  --muted: #646d73;
+  --line: #e3e1da;
+  --accent: #b4541f;        /* terracota: almacén, obra */
+  --accent-ink: #ffffff;
+  --ok: #2f7d4f;
+  --ok-bg: #e6f3eb;
+  --warn: #9a6400;
+  --warn-bg: #fbf0d9;
+  --bad: #b3261e;
+  --bad-bg: #fbe7e5;
+  --info-bg: #eaf0f6;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 2px 8px rgba(0, 0, 0, .04);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); line-height: 1.45; }
+a { color: var(--accent); }
+h1 { font-size: 1.45rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 0 0 .75rem; }
+.sub { color: var(--muted); margin: 0 0 1.5rem; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85rem; }
+
+/* layout */
+.app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+.side { background: #23292d; color: #e9e6df; padding: 1.25rem 1rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.brand { font-weight: 700; font-size: 1.15rem; letter-spacing: .01em; }
+.brand span { color: #f0a36e; }
+.tenant { font-size: .85rem; color: #b9b4aa; margin-top: .2rem; }
+.nav { display: flex; flex-direction: column; gap: .2rem; }
+.nav a { color: #e9e6df; text-decoration: none; padding: .55rem .7rem; border-radius: 8px; display: flex; justify-content: space-between; }
+.nav a:hover { background: #30383d; }
+.nav a.active { background: var(--accent); color: var(--accent-ink); }
+.side .who { margin-top: auto; font-size: .85rem; color: #b9b4aa; }
+.side .who form { margin-top: .5rem; }
+.side .who button { background: transparent; color: #e9e6df; border: 1px solid #4a5357; }
+.main { padding: 2rem 2.25rem; max-width: 1150px; width: 100%; }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem 1rem; }
+  .nav { flex-direction: row; flex-wrap: wrap; }
+  .side .who { margin-top: 0; }
+  .main { padding: 1.25rem 1rem; }
+}
+
+/* components */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; }
+.grid { display: grid; gap: 1rem; }
+.grid.kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.grid.two { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .grid.two { grid-template-columns: 1fr; } }
+.kpi .label { color: var(--muted); font-size: .85rem; }
+.kpi .value { font-size: 1.7rem; font-weight: 700; margin-top: .2rem; }
+.kpi .hint { color: var(--muted); font-size: .8rem; margin-top: .2rem; }
+
+button, .btn { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: .5rem .9rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; }
+button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+button.bad { background: var(--surface); border-color: var(--bad); color: var(--bad); }
+button:disabled { opacity: .55; cursor: progress; }
+
+label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: .3rem; }
+input, select, textarea { font: inherit; width: 100%; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+textarea { resize: vertical; min-height: 4.5rem; }
+.field { margin-bottom: .9rem; }
+.row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th { text-align: left; color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+th, td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+
+.pill { display: inline-block; padding: .12rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: var(--info-bg); color: #34506b; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.badge { background: #f0a36e; color: #23292d; border-radius: 999px; padding: 0 .45rem; font-size: .78rem; font-weight: 700; }
+
+.reasons { margin: .5rem 0 0; padding-left: 1.1rem; color: var(--warn); }
+.flash { padding: .7rem .9rem; border-radius: 8px; margin-bottom: 1rem; }
+.flash.bad { background: var(--bad-bg); color: var(--bad); }
+.flash.ok { background: var(--ok-bg); color: var(--ok); }
+.empty { color: var(--muted); text-align: center; padding: 2rem 1rem; }
+
+/* login */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.login .card { width: 100%; max-width: 380px; }
+.login .brand { color: var(--ink); font-size: 1.4rem; margin-bottom: .25rem; }
+.login .brand span { color: var(--accent); }
+
+/* chat (simulador) */
+.phone { background: #ece5dd; border-radius: 14px; border: 1px solid var(--line); display: flex; flex-direction: column; height: 560px; overflow: hidden; }
+.phone .head { background: #1f5c4a; color: #fff; padding: .7rem 1rem; font-weight: 600; }
+.phone .head small { display: block; font-weight: 400; opacity: .8; }
+.thread { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.bubble { max-width: 82%; padding: .5rem .7rem; border-radius: 10px; white-space: pre-wrap; font-size: .93rem; box-shadow: 0 1px 1px rgba(0, 0, 0, .08); }
+.bubble.customer { align-self: flex-end; background: #d9fdd3; }
+.bubble.agent { align-self: flex-start; background: #fff; }
+.bubble.staff { align-self: flex-start; background: #fff4e5; }
+.bubble .meta { display: block; font-size: .72rem; color: var(--muted); margin-top: .25rem; }
+.composer { background: #f0f0f0; padding: .6rem; display: flex; gap: .5rem; align-items: flex-end; }
+.composer textarea { min-height: 2.6rem; height: 2.6rem; }
+.typing { display: none; align-self: flex-start; color: var(--muted); font-size: .85rem; }
+.htmx-request .typing, .htmx-request.typing { display: block; }

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<h1>Hola, {{ cu.user.name.split(' ')[0] }}</h1>
+<p class="sub">Esto es lo que está pasando hoy en {{ cu.tenant.name }}.</p>
+
+<div class="grid kpis">
+  <a class="card kpi" href="/panel/aprobaciones" style="text-decoration:none;color:inherit">
+    <div class="label">Pedidos esperando tu revisión</div>
+    <div class="value">{{ pending_count }}</div>
+    <div class="hint">{{ 'Todo al día' if not pending_count else 'Revisar ahora →' }}</div>
+  </a>
+  <div class="card kpi">
+    <div class="label">Agentes activos</div>
+    <div class="value">{{ cu.tenant.config.agents | length }}</div>
+    <div class="hint">{{ cu.tenant.config.agents | join(', ') }}</div>
+  </div>
+  <div class="card kpi">
+    <div class="label">Confirmación automática</div>
+    <div class="value">
+      {% if cu.tenant.config.orders.auto_confirm_max_eur is none %}Nunca{% else %}≤ {{ cu.tenant.config.orders.auto_confirm_max_eur }} €{% endif %}
+    </div>
+    <div class="hint">Por encima, el pedido pasa por una persona</div>
+  </div>
+</div>
+{% endblock %}

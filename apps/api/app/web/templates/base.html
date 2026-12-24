@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Panel{% endblock %} · Trastienda</title>
+  <link rel="stylesheet" href="/static/panel.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div>
+      <div class="brand">Trast<span>ienda</span></div>
+      <div class="tenant">{{ cu.tenant.name }}</div>
+    </div>
+    <nav class="nav">
+      <a href="/panel" class="{{ 'active' if active == 'inicio' }}">Inicio</a>
+      <a href="/panel/simulador" class="{{ 'active' if active == 'simulador' }}">Simulador de WhatsApp</a>
+      <a href="/panel/aprobaciones" class="{{ 'active' if active == 'aprobaciones' }}">
+        Aprobaciones {% if pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}
+      </a>
+      <a href="/panel/conversaciones" class="{{ 'active' if active == 'conversaciones' }}">Conversaciones</a>
+      <a href="/panel/piloto" class="{{ 'active' if active == 'piloto' }}">Piloto (KPIs)</a>
+    </nav>
+    <div class="who">
+      {{ cu.user.name }} · {{ 'Administrador' if cu.user.role == 'admin' else 'Operador' }}
+      <form method="post" action="/panel/logout"><button type="submit">Salir</button></form>
+    </div>
+  </aside>
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>
