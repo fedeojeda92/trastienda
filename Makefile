@@ -1,4 +1,4 @@
-.PHONY: demo setup up up-all down migrate seed dev erp test test-unit lint format typecheck check eval
+.PHONY: demo reset-demo setup up up-all down migrate seed dev erp test test-unit lint format typecheck check eval
 
 API = cd apps/api && set -a && . ../../.env && set +a && uv run
 ERP = cd apps/erp-mcp && set -a && . ../../.env && set +a && uv run
@@ -16,6 +16,10 @@ up-all:           ## Build and run everything in containers (db + erp + api)
 
 demo:             ## Public demo from this machine: production images + Cloudflare tunnel
 	./scripts/demo.sh
+
+reset-demo:       ## Empty conversations, runs, approvals and audit (keeps companies and users); restart the ERPs
+	docker compose exec -T db sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "TRUNCATE conversations, audit_events CASCADE;"'
+	docker compose restart erp
 
 down:             ## Stop containers
 	docker compose --profile all down
