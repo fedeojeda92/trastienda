@@ -1,4 +1,4 @@
-.PHONY: setup up up-all down migrate seed dev erp test test-unit lint format typecheck check eval
+.PHONY: demo setup up up-all down migrate seed dev erp test test-unit lint format typecheck check eval
 
 API = cd apps/api && set -a && . ../../.env && set +a && uv run
 ERP = cd apps/erp-mcp && set -a && . ../../.env && set +a && uv run
@@ -13,6 +13,9 @@ up:               ## Start Postgres
 
 up-all:           ## Build and run everything in containers (db + erp + api)
 	docker compose --profile all up -d --build --wait
+
+demo:             ## Public demo from this machine: production images + Cloudflare tunnel
+	./scripts/demo.sh
 
 down:             ## Stop containers
 	docker compose --profile all down

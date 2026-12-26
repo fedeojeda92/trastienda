@@ -108,6 +108,25 @@ make dev                  # terminal 2: la API en :8000 → http://localhost:800
 
 O todo en contenedores, con las mismas imágenes que en producción: `make up-all`.
 
+Después entra al **panel** en http://localhost:8000.
+
+### El panel
+
+| Pantalla | Para qué |
+|---|---|
+| **Simulador de WhatsApp** | Escribir como un cliente (también con foto o PDF) y ver, al lado, qué hizo el agente: cliente en el ERP, líneas, decisión, coste y herramientas MCP |
+| **Aprobaciones** | Los pedidos que frenó la política, con sus motivos y el desglose; aprobar crea el pedido en el ERP, rechazar avisa al cliente |
+| **Conversaciones** | La línea de tiempo de cada cliente, con lo que decidió el agente en cada mensaje y quién aprobó |
+| **Piloto (KPIs)** | % resuelto sin una persona, pedidos, valor, tiempo de respuesta, coste de la IA y una estimación del ahorro con los datos de la empresa |
+
+### Demo pública desde tu máquina (sin hosting)
+
+```bash
+make demo   # imágenes de producción + túnel de Cloudflare → imprime una URL https://….trycloudflare.com
+```
+
+Solo expone el puerto 8000 (API y panel); la base de datos y los ERPs no. El script se niega a arrancar si el `.env` tiene secretos de ejemplo. Con Ctrl+C se cierra el túnel.
+
 ### Probarlo
 
 ```bash
@@ -130,18 +149,22 @@ La contraseña es la de `DEMO_PASSWORD` en `.env`. Teléfonos de clientes de pru
 make check   # ruff + mypy estricto + tests (los mismos pasos que CI)
 ```
 
-- **46 tests** que cubren:
+- **59 tests** que cubren:
   - El ERP sobre el protocolo MCP real.
   - El agente de punta a punta con un LLM guionado: confirmación, umbral, stock, cliente desconocido, producto no reconocido, presupuesto → confirmación, guardrail de importes, inyección, idempotencia y ERP caído.
   - Integración con Postgres: RLS (lectura, escritura y contexto vacío), API, aprobaciones y aislamiento entre empresas.
+  - El panel: login, simulador (incluido el escape de HTML que escribe un cliente), aprobaciones, conversaciones y KPIs.
 - CI en GitHub Actions con Postgres real, comprobación de migraciones y build de las imágenes Docker.
 - Pre-commit con **gitleaks**, que bloquea cualquier commit con secretos.
 
 ## Hoja de ruta
 
 - [x] Núcleo multi-empresa, gateway LLM, ERP por MCP, agente de Pedidos, aprobaciones, KPIs
-- [ ] Agente de Atención con RAG (tarifas, condiciones y horarios con citas)
+- [x] Panel web: simulador de WhatsApp, cola de aprobaciones, conversaciones y dashboard del piloto
+- [x] Demo pública con un comando (túnel de Cloudflare)
 - [ ] Evals por agente en CI con dataset versionado y umbral de calidad
-- [ ] Panel web: simulador de WhatsApp, cola de aprobaciones y dashboard del piloto
+- [ ] Agente de Atención con RAG (tarifas, condiciones y horarios con citas)
 - [ ] Agente de Cobros (facturas vencidas → recordatorios para aprobar)
 - [ ] Adaptadores reales de WhatsApp Cloud API y email
+- [ ] Deploy gestionado (Render + Neon) y, para clientes reales, una base por región en la UE
+- [ ] Rate limiting por empresa y contacto, y tope diario de gasto de LLM
