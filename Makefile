@@ -1,4 +1,4 @@
-.PHONY: demo reset-demo setup up up-all down migrate seed dev erp test test-unit lint format typecheck check eval
+.PHONY: demo reset-demo test-whatsapp setup up up-all down migrate seed dev erp test test-unit lint format typecheck check eval
 
 API = cd apps/api && set -a && . ../../.env && set +a && uv run
 ERP = cd apps/erp-mcp && set -a && . ../../.env && set +a && uv run
@@ -39,6 +39,9 @@ dev:              ## Run the API with auto-reload on :8000
 test:             ## All tests (needs `make up`)
 	$(ERP) pytest -q
 	$(API) pytest -q
+
+test-whatsapp:    ## WhatsApp adapter tests against a fake Meta (verbose, for demos)
+	$(API) pytest -v tests/test_whatsapp.py tests/integration/test_whatsapp_webhook.py
 
 test-unit:        ## Tests that need no database
 	$(ERP) pytest -q
