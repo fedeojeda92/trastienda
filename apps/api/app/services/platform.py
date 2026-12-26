@@ -12,6 +12,7 @@ from datetime import date, datetime
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
+from app.channels.whatsapp import SeenMessages, WhatsAppClient
 from app.config import get_settings
 from app.erp.mcp_client import McpErp
 from app.erp.port import ErpError, ErpPort
@@ -35,6 +36,15 @@ async def mcp_erp_connector(config: TenantConfig) -> AsyncIterator[ErpPort]:
         yield erp
 
 
+def whatsapp_from_env(config: TenantConfig) -> WhatsAppClient | None:
+    """The company's WhatsApp client, or None if it has no WhatsApp configured."""
+    wa = config.whatsapp
+    token = os.environ.get(wa.token_env) if wa else None
+    if wa is None or not token:
+        return None
+    return WhatsAppClient(token, wa.phone_number_id, get_settings().whatsapp_graph_url)
+
+
 def today_in_spain() -> date:
     """'Mañana' means tomorrow in Spain, not in the server's timezone."""
     return datetime.now(MADRID).date()
@@ -46,6 +56,8 @@ class Platform:
     tracer: Tracer
     erp: ErpConnector = mcp_erp_connector
     today: Callable[[], date] = field(default=today_in_spain)
+    whatsapp: Callable[[TenantConfig], WhatsAppClient | None] = whatsapp_from_env
+    seen_whatsapp: SeenMessages = field(default_factory=SeenMessages)
 
 
 @lru_cache

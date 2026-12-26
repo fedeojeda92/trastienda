@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     # Base URL of the simulated ERPs (apps/erp-mcp); tenant configs reference it.
     erp_base_url: str = "http://localhost:8100"
 
+    # WhatsApp Cloud API (Meta Graph API). Check the current version in Meta's docs.
+    whatsapp_graph_url: str = "https://graph.facebook.com/v21.0"
+
     # Max size for an uploaded photo/PDF, in bytes.
     max_attachment_bytes: int = 8 * 1024 * 1024
 

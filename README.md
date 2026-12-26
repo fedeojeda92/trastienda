@@ -36,7 +36,7 @@ Todo queda trazado en **Langfuse** (cada paso, tokens y coste) y medido en el pa
 ```mermaid
 flowchart LR
     subgraph Canales
-        WA[WhatsApp]:::soon
+        WA[WhatsApp Cloud API]
         EM[Email]:::soon
         WC[Chat web / simulador]
     end
@@ -153,11 +153,12 @@ La contraseña es la de `DEMO_PASSWORD` en `.env`. Teléfonos de clientes de pru
 make check   # ruff + mypy estricto + tests (los mismos pasos que CI)
 ```
 
-- **61 tests** que cubren:
+- **70 tests** que cubren:
   - El ERP sobre el protocolo MCP real.
   - El agente de punta a punta con un LLM guionado: confirmación, umbral, stock, cliente desconocido, producto no reconocido, presupuesto → confirmación, guardrail de importes, inyección, idempotencia y ERP caído.
   - Integración con Postgres: RLS (lectura, escritura y contexto vacío), API, aprobaciones y aislamiento entre empresas.
   - El panel: login, simulador (incluido el escape de HTML que escribe un cliente), aprobaciones, conversaciones y KPIs.
+  - El adaptador de WhatsApp contra un Meta simulado: verificación del webhook, firma, texto y fotos, envío de la respuesta y reintentos de Meta sin duplicar pedidos.
 - CI en GitHub Actions con Postgres real, comprobación de migraciones y build de las imágenes Docker.
 - Pre-commit con **gitleaks**, que bloquea cualquier commit con secretos.
 
@@ -169,6 +170,7 @@ make check   # ruff + mypy estricto + tests (los mismos pasos que CI)
 - [ ] Evals por agente en CI con dataset versionado y umbral de calidad
 - [ ] Agente de Atención con RAG (tarifas, condiciones y horarios con citas)
 - [ ] Agente de Cobros (facturas vencidas → recordatorios para aprobar)
-- [ ] Adaptadores reales de WhatsApp Cloud API y email
+- [x] Adaptador de WhatsApp Cloud API (recibir con firma verificada, texto y fotos, responder); para activarlo, la cuenta de Meta de cada empresa
+- [ ] Adaptador de email
 - [ ] Deploy gestionado (Render + Neon) y, para clientes reales, una base por región en la UE
 - [ ] Rate limiting por empresa y contacto, y tope diario de gasto de LLM

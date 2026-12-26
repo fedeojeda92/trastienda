@@ -22,6 +22,15 @@ class ErpConnection(BaseModel):
     token_env: str
 
 
+class WhatsAppConnection(BaseModel):
+    """WhatsApp Cloud API for this company. Secrets are referenced by env var name."""
+
+    phone_number_id: str
+    token_env: str  # access token to send messages
+    app_secret_env: str  # signs the webhooks Meta sends us
+    verify_token_env: str  # the token we gave Meta when registering the webhook
+
+
 class OrderRules(BaseModel):
     # Orders up to this amount (EUR, before VAT) are confirmed without a human.
     # None means every order goes to the approval queue.
@@ -42,6 +51,7 @@ class TenantConfig(BaseModel):
     escalation_contact: str | None = None
     erp: ErpConnection
     orders: OrderRules = Field(default_factory=OrderRules)
+    whatsapp: WhatsAppConnection | None = None
 
     def has_agent(self, agent: AgentName) -> bool:
         return agent in self.agents
