@@ -36,7 +36,8 @@ async def test_login_shows_the_users_company(http: httpx.AsyncClient) -> None:
     assert r.status_code == 303
     home = await http.get("/panel")
     assert home.status_code == 200
-    assert "Hola, Paco" in home.text
+    assert "<h1>Hola</h1>" in home.text
+    assert "Mostrador" in home.text
     assert "Suministros Bahía" in home.text
     assert "ClimaSur" not in home.text
 
@@ -183,7 +184,7 @@ async def test_conversation_timeline_shows_runs_and_who_approved(
     assert "3 palés de ladrillo macizo" in detail.text  # customer message
     assert "Esperando aprobación" in detail.text  # what the agent decided then
     assert "Importe superior a 300" in detail.text  # and why
-    assert "decidió <strong>Paco Gil</strong>" in detail.text  # who approved it
+    assert "decidió <strong>Mostrador</strong>" in detail.text  # who approved it
 
 
 async def test_other_company_gets_404_on_a_conversation(

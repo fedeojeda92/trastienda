@@ -41,8 +41,8 @@ TENANTS = [
         ),
         "key_env": "DEMO_CHANNEL_KEY_SUMINISTROS_BAHIA",
         "users": [
-            ("admin@suministrosbahia.example", "Lucía Romero", "admin"),
-            ("mostrador@suministrosbahia.example", "Paco Gil", "operator"),
+            ("admin@suministrosbahia.example", "Administración", "admin"),
+            ("mostrador@suministrosbahia.example", "Mostrador", "operator"),
         ],
     },
     {
@@ -63,7 +63,7 @@ TENANTS = [
             orders=OrderRules(auto_confirm_max_eur=None, walk_in_customer_id="CS-000"),
         ),
         "key_env": "DEMO_CHANNEL_KEY_CLIMASUR",
-        "users": [("admin@climasur.example", "Antonio Vega", "admin")],
+        "users": [("admin@climasur.example", "Administración", "admin")],
     },
 ]
 
