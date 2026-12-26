@@ -1,5 +1,7 @@
 # Trastienda
 
+[![CI](https://github.com/fedeojeda92/trastienda/actions/workflows/ci.yml/badge.svg)](https://github.com/fedeojeda92/trastienda/actions/workflows/ci.yml)
+
 **Agentes de IA que trabajan en la trastienda de una pyme**: reciben los pedidos y las consultas que llegan por WhatsApp, email o chat; los preparan dentro del programa de gestión (ERP) de la empresa, y pasan a una persona solo lo que necesita criterio humano.
 
 Es una plataforma **multi-empresa**: el mismo núcleo atiende a varias pymes, y cada una tiene sus datos aislados, sus reglas, su tono y su ERP.
@@ -151,7 +153,7 @@ La contraseña es la de `DEMO_PASSWORD` en `.env`. Teléfonos de clientes de pru
 make check   # ruff + mypy estricto + tests (los mismos pasos que CI)
 ```
 
-- **59 tests** que cubren:
+- **61 tests** que cubren:
   - El ERP sobre el protocolo MCP real.
   - El agente de punta a punta con un LLM guionado: confirmación, umbral, stock, cliente desconocido, producto no reconocido, presupuesto → confirmación, guardrail de importes, inyección, idempotencia y ERP caído.
   - Integración con Postgres: RLS (lectura, escritura y contexto vacío), API, aprobaciones y aislamiento entre empresas.
