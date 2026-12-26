@@ -30,6 +30,7 @@ En ~6 segundos, Trastienda:
 Todo queda trazado en **Langfuse** (cada paso, tokens y coste) y medido en el panel de KPIs del piloto. El coste medido con Gemini 3.5 Flash-Lite es de **~0,0025 USD por mensaje procesado**.
 
 > **Para decidir:** [costes, plan de piloto y discovery](docs/propuesta-piloto.md), en una página.
+> **Para llevarlo a producción:** [camino a producción](docs/camino-a-produccion.md), por fases y con criterios de «hecho».
 
 ## Arquitectura
 
