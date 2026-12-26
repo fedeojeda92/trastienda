@@ -223,7 +223,7 @@ async def test_pilot_page_shows_kpis_and_estimates_savings(
     assert "100%" in r.text  # resolved without a person
     assert "114,00 €" in r.text  # order value
     assert "Resuelto solo" in r.text
-    assert "Horas liberadas" in r.text and "0,1" in r.text  # 1 message x 6 min
+    assert "Tiempo liberado" in r.text and "6 min" in r.text  # 1 message x 6 min
     assert "2,00 €" in r.text  # 0.1 h x 20 €
     odd = await http.get("/panel/piloto?dias=7&minutos=5&coste_hora=20")
     assert "1,67 €" in odd.text  # 5/60 h x 20 €: euros from exact hours, not rounded ones

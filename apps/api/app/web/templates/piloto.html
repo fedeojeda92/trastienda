@@ -72,7 +72,7 @@
     {% if ahorro %}
       <p style="margin:1rem 0 .25rem">En {{ m.days }} días, {{ 'el' if ahorro.mensajes == 1 else 'los' }} <strong>{{ ahorro.mensajes }}</strong> {{ 'mensaje resuelto' if ahorro.mensajes == 1 else 'mensajes resueltos' }} sin una persona {{ 'equivale' if ahorro.mensajes == 1 else 'equivalen' }} a:</p>
       <div class="row" style="gap:2rem">
-        <div class="kpi"><div class="label">Horas liberadas</div><div class="value">{{ ahorro.horas }}</div></div>
+        <div class="kpi"><div class="label">Tiempo liberado</div><div class="value">{{ ahorro.tiempo }}</div></div>
         <div class="kpi"><div class="label">Valor de esas horas</div><div class="value">{{ ahorro.euros | eur }}</div></div>
       </div>
       <p class="small muted">Estimación con tus datos: mensajes resueltos solos × minutos por mensaje × coste por hora.</p>

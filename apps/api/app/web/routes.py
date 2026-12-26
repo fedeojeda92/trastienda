@@ -405,6 +405,15 @@ OUTCOME_GROUPS = [
 ]
 
 
+def _human_time(minutes: Decimal) -> str:
+    """6 -> '6 min', 90 -> '1 h 30 min', 3000 -> '50 h': easier to read than '0,1 h'."""
+    total = int(minutes.to_integral_value())
+    hours, mins = divmod(total, 60)
+    if not hours:
+        return f"{mins} min"
+    return f"{hours} h" + (f" {mins} min" if mins else "")
+
+
 @dataclass(frozen=True)
 class OutcomeGroup:
     slot: int  # categorical colour slot, fixed by the group's position
@@ -441,7 +450,7 @@ async def piloto(
         horas = Decimal(mensajes) * Decimal(str(min(minutos, 240))) / Decimal(60)
         ahorro = {
             "mensajes": mensajes,
-            "horas": f"{horas:.1f}".replace(".", ","),
+            "tiempo": _human_time(horas * 60),
             "euros": (horas * Decimal(str(min(coste_hora, 500)))).quantize(Decimal("0.01")),
         }
     return await page(
