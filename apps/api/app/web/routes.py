@@ -437,11 +437,12 @@ async def piloto(
     ahorro = None
     if minutos and coste_hora and minutos > 0 and coste_hora > 0:
         mensajes = groups[0].n
-        horas = round(mensajes * min(minutos, 240) / 60, 1)
+        # Exact hours first; round only for display (rounding first would distort the euros).
+        horas = Decimal(mensajes) * Decimal(str(min(minutos, 240))) / Decimal(60)
         ahorro = {
             "mensajes": mensajes,
-            "horas": horas,
-            "euros": Decimal(str(round(horas * min(coste_hora, 500), 2))),
+            "horas": f"{horas:.1f}".replace(".", ","),
+            "euros": (horas * Decimal(str(min(coste_hora, 500)))).quantize(Decimal("0.01")),
         }
     return await page(
         request,

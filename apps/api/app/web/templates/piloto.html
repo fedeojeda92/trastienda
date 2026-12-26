@@ -65,12 +65,12 @@
     <p class="small muted">El «antes» no lo puede medir el sistema: lo medimos contigo en la primera semana del piloto. Pon tus números y lo calculamos.</p>
     <form class="row" method="get" action="/panel/piloto" style="align-items:flex-end">
       <input type="hidden" name="dias" value="{{ m.days }}">
-      <div style="flex:1;min-width:140px"><label for="minutos">Minutos por mensaje a mano</label><input id="minutos" name="minutos" type="number" min="0" max="240" step="1" value="{{ minutos or '' }}" placeholder="p. ej. 6"></div>
-      <div style="flex:1;min-width:140px"><label for="coste_hora">Coste de una hora (€)</label><input id="coste_hora" name="coste_hora" type="number" min="0" max="500" step="0.5" value="{{ coste_hora or '' }}" placeholder="p. ej. 20"></div>
+      <div style="flex:1;min-width:140px"><label for="minutos">Minutos por mensaje a mano</label><input id="minutos" name="minutos" type="number" min="0" max="240" step="1" value="{{ '%g' % minutos if minutos else '' }}" placeholder="p. ej. 6"></div>
+      <div style="flex:1;min-width:140px"><label for="coste_hora">Coste de una hora (€)</label><input id="coste_hora" name="coste_hora" type="number" min="0" max="500" step="0.5" value="{{ '%g' % coste_hora if coste_hora else '' }}" placeholder="p. ej. 20"></div>
       <button class="primary" type="submit">Calcular</button>
     </form>
     {% if ahorro %}
-      <p style="margin:1rem 0 .25rem">En {{ m.days }} días, los <strong>{{ ahorro.mensajes }}</strong> mensajes resueltos sin una persona equivalen a:</p>
+      <p style="margin:1rem 0 .25rem">En {{ m.days }} días, {{ 'el' if ahorro.mensajes == 1 else 'los' }} <strong>{{ ahorro.mensajes }}</strong> {{ 'mensaje resuelto' if ahorro.mensajes == 1 else 'mensajes resueltos' }} sin una persona {{ 'equivale' if ahorro.mensajes == 1 else 'equivalen' }} a:</p>
       <div class="row" style="gap:2rem">
         <div class="kpi"><div class="label">Horas liberadas</div><div class="value">{{ ahorro.horas }}</div></div>
         <div class="kpi"><div class="label">Valor de esas horas</div><div class="value">{{ ahorro.euros | eur }}</div></div>
