@@ -17,12 +17,13 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from erp_mcp.server import build_server
 from erp_mcp.store import ErpStore
+from erp_mcp.ui import render
 
 
 class BearerTokenGuard:
@@ -63,9 +64,8 @@ def create_app(tokens: dict[str, str], allowed_hosts: list[str] | None = None) -
         enable_dns_rebinding_protection=True,
         allowed_hosts=allowed_hosts or DEFAULT_ALLOWED_HOSTS.split(","),
     )
-    servers: dict[str, MCPServer] = {
-        slug: build_server(slug, ErpStore.load(slug)) for slug in tokens
-    }
+    stores = {slug: ErpStore.load(slug) for slug in tokens}
+    servers: dict[str, MCPServer] = {slug: build_server(slug, st) for slug, st in stores.items()}
 
     @contextlib.asynccontextmanager
     async def lifespan(_: Starlette) -> AsyncIterator[None]:
@@ -77,7 +77,21 @@ def create_app(tokens: dict[str, str], allowed_hosts: list[str] | None = None) -
     async def health(_: Request) -> JSONResponse:
         return JSONResponse({"status": "ok", "tenants": sorted(servers)})
 
-    routes: list[Route | Mount] = [Route("/health", health)]
+    async def ui_home(_: Request) -> Response:
+        return RedirectResponse(f"/ui/{next(iter(stores))}")
+
+    async def ui_company(request: Request) -> Response:
+        slug = request.path_params["slug"]
+        if slug not in stores:
+            return HTMLResponse("Empresa no encontrada", status_code=404)
+        return HTMLResponse(render(slug, stores))
+
+    routes: list[Route | Mount] = [
+        Route("/health", health),
+        # Demo screen of the ERP itself (read-only, local only: not behind the tunnel).
+        Route("/ui", ui_home),
+        Route("/ui/{slug}", ui_company),
+    ]
     for slug, server in servers.items():
         mcp_app = server.streamable_http_app(
             stateless_http=True, json_response=True, transport_security=security

@@ -157,3 +157,22 @@ def test_endpoints_require_the_tenant_token() -> None:
         assert http.post("/suministros-bahia/mcp", json={}).status_code == 401
         wrong = {"Authorization": "Bearer other"}  # ClimaSur's token on Bahía's ERP
         assert http.post("/suministros-bahia/mcp", json={}, headers=wrong).status_code == 401
+
+
+def test_erp_screen_shows_data_and_orders_created_through_mcp() -> None:
+    app = create_app({"suministros-bahia": "s3cret", "climasur": "other"})
+    with TestClient(app) as http:
+        page = http.get("/ui/suministros-bahia")
+        assert page.status_code == 200
+        assert "Construcciones Pérez Ruiz" in page.text  # customers
+        assert "CEM-GR-25" in page.text  # catalogue and stock
+        assert "vía Trastienda" not in page.text  # no agent orders yet
+        assert http.get("/ui/nope").status_code == 404
+        assert http.get("/ui", follow_redirects=False).status_code == 307
+
+
+def test_orders_created_through_mcp_are_tagged(store: ErpStore) -> None:
+    lines = [OrderLine(sku="CEM-GR-25", quantity=Decimal("2"), unit_price_eur=Decimal("5.70"))]
+    order, _ = store.create_order("C-1001", lines, idempotency_key="k9")
+    assert order.source == "mcp"
+    assert all(o.source == "erp" for o in store.data.orders if o.id != order.id)

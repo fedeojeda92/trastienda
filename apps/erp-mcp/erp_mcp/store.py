@@ -70,6 +70,8 @@ class Order(BaseModel):
     created_at: date
     lines: list[OrderLine] = Field(default_factory=list)
     notes: str | None = None
+    # Who created it: staff in the ERP itself, or an external system through MCP.
+    source: str = "erp"
 
 
 class Invoice(BaseModel):
@@ -247,6 +249,7 @@ class ErpStore:
                 created_at=created_on,
                 lines=lines,
                 notes=notes,
+                source="mcp",
             )
             self.data.orders.append(order)
             self._idempotency[idempotency_key] = order.id
